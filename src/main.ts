@@ -511,14 +511,18 @@ function currentPosition() {
 }
 
 async function togglePlay() {
-  if (engine.state === 'playing') engine.pause();
+  // Pressing again while the audio is starting cancels the start.
+  if (engine.state === 'playing' || engine.state === 'starting') engine.pause();
   else await engine.play();
 }
 
 function renderTransport() {
   const playing = engine.state === 'playing';
+  const starting = engine.state === 'starting';
   ui.play.classList.toggle('playing', playing);
-  ui.play.setAttribute('aria-label', playing ? 'Pause' : 'Play');
+  ui.play.classList.toggle('starting', starting);
+  ui.play.setAttribute('aria-busy', String(starting));
+  ui.play.setAttribute('aria-label', starting ? 'Starting audio… (press to cancel)' : playing ? 'Pause' : 'Play');
 }
 
 // The button always mirrors the engine, whatever changed its state.
@@ -768,3 +772,16 @@ loadSample(SAMPLES[0].id);
 setView(view);
 renderTransport();
 requestAnimationFrame(frame);
+
+// Get audio ready before play is pressed, so the first play starts straight away: on the first
+// interaction anywhere, wake the audio output and build the synths and reverb. Browsers only
+// allow waking inside a gesture (touch counts on release, hence several event types), and
+// building earlier makes Chrome log a warning per node. Pressing play itself still benefits:
+// pointerdown arrives before the click.
+const WAKE_EVENTS = ['pointerdown', 'pointerup', 'touchend', 'keydown'] as const;
+function wakeAudio() {
+  const waking = engine.wake();
+  engine.prepare();
+  void waking.then(() => WAKE_EVENTS.forEach((t) => document.removeEventListener(t, wakeAudio, true)));
+}
+WAKE_EVENTS.forEach((t) => document.addEventListener(t, wakeAudio, true));

@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- The first press of play no longer looks frozen. Waking up the speakers or headphones can take a second or more (Bluetooth especially), and until now nothing happened on screen while it did. The play button now shows a spinner while the audio starts; press it again to cancel.
+- Audio gets ready sooner: the first click, tap or key press anywhere on the page wakes the audio output and builds the instruments, so by the time you press play it usually starts straight away.
+
 ## 0.6.0: Easier views, DNA that keeps flowing, and zoom
 
 - The view picker (Gene → protein, 3D scene, Double helix) is back in the sidebar as its own card, instead of being tucked away in More settings.

@@ -6,7 +6,8 @@ import { DrumKit } from './drums';
 import { createInstrument, type Instrument, type InstrumentId } from './instruments';
 import { unlockMediaPlayback } from './unlock';
 
-export type PlayState = 'stopped' | 'playing' | 'paused';
+/** `starting`: play was pressed and the audio output is still waking up (can take a second or more). */
+export type PlayState = 'stopped' | 'starting' | 'playing' | 'paused';
 
 /** Scheduling grid in beats (a sixteenth note). Event onsets may fall anywhere inside a cell. */
 const GRID = 0.25;
@@ -41,6 +42,8 @@ export class AudioEngine {
   private instrumentId: InstrumentId;
   private instrument: Instrument | null = null;
   private bus: Tone.ToneAudioNode | null = null;
+  /** Resolves once the reverb's impulse response has been rendered. */
+  private audioReady: Promise<void> = Promise.resolve();
   private repeatId: number | null = null;
   private readonly transport = Tone.getTransport();
 
@@ -91,19 +94,50 @@ export class AudioEngine {
     this.instrument = createInstrument(id, this.bus);
   }
 
+  /**
+   * Build the synths, reverb and drum kit ahead of the first play, so pressing play
+   * doesn't have to. Safe before any user gesture: nodes can be made on a suspended context.
+   */
+  prepare(): void {
+    this.ensureAudio();
+  }
+
+  /**
+   * Wake the audio output. Call it from any user gesture (the first tap or key press
+   * anywhere) so the output is usually running before play is pressed. Repeat calls are harmless.
+   */
+  wake(): Promise<void> {
+    return Tone.start();
+  }
+
   async play(): Promise<void> {
-    if (this.state === 'playing' || this.events.length === 0) return;
+    if (this.state === 'playing' || this.state === 'starting' || this.events.length === 0) return;
     // Finished pieces wait at the end (so the visuals keep the final state); play restarts them.
     if (this.state === 'paused' && this.transport.ticks >= this.totalBeats * this.transport.PPQ) this.transport.ticks = 0;
     // Both of these must run synchronously inside the tap/click, before any await.
     unlockMediaPlayback(); // iOS: play even when the ring/silent switch is on silent
-    await Tone.start();
+    const waking = Tone.start();
     this.ensureAudio();
+    if (Tone.getContext().state !== 'running') {
+      // Waking the output device can take a second or more (Bluetooth especially): say so.
+      this.setState('starting');
+      await Promise.all([waking, this.audioReady]);
+      // Stopped, or a new sequence loaded, while waiting: don't start after all.
+      // (Cast: TypeScript keeps the narrowing from before the await, but the state may have changed.)
+      if ((this.state as PlayState) !== 'starting') return;
+    } else {
+      await this.audioReady;
+    }
     this.transport.start();
     this.setState('playing');
   }
 
   pause(): void {
+    if (this.state === 'starting') {
+      // Pressed again while the audio was waking up: cancel the start (play() sees this and bails).
+      this.setState(this.transport.ticks > 0 ? 'paused' : 'stopped');
+      return;
+    }
     if (this.state !== 'playing') return;
     this.transport.pause();
     this.setState('paused');
@@ -142,6 +176,8 @@ export class AudioEngine {
     if (this.bus) return;
     const limiter = new Tone.Limiter(-1).toDestination();
     const reverb = new Tone.Reverb({ decay: 2.6, wet: 0.22 }).connect(limiter);
+    // The impulse response renders asynchronously; until then the reverb is silent.
+    this.audioReady = reverb.ready.catch(() => {});
     this.bus = reverb;
     this.instrument = createInstrument(this.instrumentId, reverb);
     // Drums stay dry (no reverb) so they sound tight.

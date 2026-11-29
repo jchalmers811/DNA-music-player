@@ -294,6 +294,18 @@ textarea {
 .btn-play .i-pause { display: none; }
 .btn-play.playing .i-pause { display: block; }
 .btn-play.playing .i-play { display: none; }
+/* Starting: the audio output is waking up. A spinning ring replaces the icon. */
+.btn-play.starting svg { display: none; }
+.btn-play.starting::after {
+  content: '';
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 2.5px solid currentColor;
+  border-right-color: transparent;
+  animation: btn-play-spin 0.8s linear infinite;
+}
+@keyframes btn-play-spin { to { transform: rotate(1turn); } }
 .btn-icon {
   width: 40px;
   height: 40px;
@@ -585,6 +597,7 @@ output { color: var(--text); font-weight: 600; }
 }
 @media (prefers-reduced-motion: reduce) {
   .b, .btn-play { transition: none; }
+  .btn-play.starting::after { animation-duration: 2.4s; }
 }
 
 /* ---------- Sidebar: gene, your own DNA, sound summary ---------- */

@@ -70,7 +70,7 @@ textarea {
 .brand {
   display: flex;
   align-items: center;
-  gap: 4px;
+  gap: 6px;
 }
 .brand h1 {
   font-size: 18px;
@@ -172,11 +172,6 @@ textarea {
   pointer-events: none;
 }
 .scene-note[hidden] { display: none; }
-.version {
-  font: 500 12px ui-monospace, 'Cascadia Mono', Consolas, monospace;
-  color: var(--text-faint);
-  padding-top: 3px;
-}
 .now-playing {
   position: absolute;
   top: 12px;

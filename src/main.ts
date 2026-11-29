@@ -7,7 +7,6 @@ import '@jchalmers811/web/switch';
 import '@jchalmers811/web/text-area';
 import { brands, modes } from '@jchalmers811/tokens';
 import './style.css';
-import { version } from '../package.json';
 import { AudioEngine } from './audio/engine';
 import { INSTRUMENTS, type InstrumentId } from './audio/instruments';
 import { BEATS, DEFAULT_BEAT, drumHits, type BeatId } from './core/drums';
@@ -157,7 +156,6 @@ const towerScene = new TowerScene(ui.helix, $('scene-labels'), { small: isSmall 
 const proteinScenes = [geneScene, towerScene];
 const strip = new SequenceStrip($('strip'));
 
-$('version').textContent = `v${version}`;
 
 // ---------- Views ----------
 /** Gene → protein is the default; the helix is used only if the viewer chose it. */

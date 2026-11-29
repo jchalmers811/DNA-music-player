@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { complement } from '../core/genetics';
 import { type HelixHighlight } from './helix';
-import { backboneColor, baseColor, dnaScale, floorLight, fogColor, mrnaLinkColor, rungColor } from './look';
+import { backboneColor, baseColor, dnaScale, floorLight, fogColor, highlightBase, mrnaLinkColor, rungColor } from './look';
 import { ProteinChain, type SceneProtein } from './proteinChain';
 import {
   addZoomControls,
@@ -144,7 +144,6 @@ export class TowerScene {
   private readonly mid = new THREE.Vector3();
   private readonly q = new THREE.Quaternion();
   private readonly col = new THREE.Color();
-  private readonly white = new THREE.Color(0xffffff);
   private readonly black = new THREE.Color(0x05070c);
   private static readonly X = new THREE.Vector3(1, 0, 0);
 
@@ -174,7 +173,7 @@ export class TowerScene {
     const sphere = new THREE.SphereGeometry(1, 14, 10);
     const cyl = new THREE.CylinderGeometry(1, 1, 1, 8, 1);
     this.dnaSpheres = makeInstanced(sphere, DNA_WINDOW * 2, this.root, { dna: true });
-    this.dnaRungs = makeInstanced(cyl, DNA_WINDOW * 2, this.root, { dna: true });
+    this.dnaRungs = makeInstanced(cyl, DNA_WINDOW * 2, this.root, { dna: true, base: true });
 
     // RNA polymerase: a soft translucent body around the DNA.
     const polymerase = new THREE.Mesh(
@@ -206,7 +205,7 @@ export class TowerScene {
     }
     this.ribDist = ribDist;
     const mrnaCount = Math.ceil(this.ribDist / STEP) + MRNA_TAIL + 4;
-    this.mrnaBeads = makeInstanced(sphere, mrnaCount, this.root, { dna: true });
+    this.mrnaBeads = makeInstanced(sphere, mrnaCount, this.root, { dna: true, base: true });
     this.mrnaLinks = makeInstanced(cyl, mrnaCount, this.root, { dna: true });
 
     // The ribosome's own frame: x along the mRNA, y up, z across.
@@ -449,7 +448,7 @@ export class TowerScene {
       const active = hl !== null && j >= hl.start && j < hl.start + hl.length;
       setSphere(this.mrnaBeads, k, this.a, 0.055 * dnaScale().bead * fade * (active ? 1.35 + 0.5 * hl!.pulse : 1));
       this.col.setHex(baseColor(this.seq[j])); // U takes T's colour
-      if (active) this.col.lerp(this.white, 0.2 + 0.5 * hl!.pulse);
+      if (active) highlightBase(this.col, hl!.pulse, 0.2 + 0.5 * hl!.pulse);
       this.mrnaBeads.setColorAt(k, this.col);
       const nextDist = dist - STEP;
       if (j + 1 < polyPos && j + 1 < this.seq.length && nextDist >= 0) {

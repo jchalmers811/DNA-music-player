@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { complement } from '../core/genetics';
 import { type HelixHighlight } from './helix';
-import { backboneColor, baseColor, dnaScale, look, mrnaLinkColor, rungColor } from './look';
+import { backboneColor, baseColor, dnaScale, highlightBase, isGlass, mrnaLinkColor, rungColor } from './look';
 import { addSpectralMachines, type SpectralMachines } from './machines';
 import { ProteinChain, type SceneProtein } from './proteinChain';
 import {
@@ -74,7 +74,6 @@ export class GeneScene {
   private readonly center = new THREE.Vector3();
   private readonly scale = new THREE.Vector3();
   private readonly col = new THREE.Color();
-  private readonly white = new THREE.Color(0xffffff);
 
   constructor(
     private readonly container: HTMLElement,
@@ -99,7 +98,7 @@ export class GeneScene {
     const sphere = new THREE.SphereGeometry(1, 14, 10);
     const cyl = new THREE.CylinderGeometry(1, 1, 1, 8, 1);
     this.dnaSpheres = makeInstanced(sphere, DNA_WINDOW * 2, this.orient, { dna: true });
-    this.dnaRungs = makeInstanced(cyl, DNA_WINDOW * 2, this.orient, { dna: true });
+    this.dnaRungs = makeInstanced(cyl, DNA_WINDOW * 2, this.orient, { dna: true, base: true });
 
     // mRNA path: down out of the polymerase, round a corner, left through the ribosome and beyond.
     const p = (x: number, y: number) => new THREE.Vector3(x, y, 0);
@@ -110,7 +109,7 @@ export class GeneScene {
     this.mrnaPath.add(new THREE.LineCurve3(p(RIB_X, MRNA_Y), p(RIB_X - MRNA_TAIL * STEP - 2, MRNA_Y)));
     this.ribDist = this.mrnaPath.getCurveLengths()[2];
     const mrnaCount = Math.ceil(this.ribDist / STEP) + MRNA_TAIL + 4;
-    this.mrnaBeads = makeInstanced(sphere, mrnaCount, this.orient, { dna: true });
+    this.mrnaBeads = makeInstanced(sphere, mrnaCount, this.orient, { dna: true, base: true });
     this.mrnaLinks = makeInstanced(cyl, mrnaCount, this.orient, { dna: true });
 
     this.chain = new ProteinChain(this.orient, sphere, cyl, opts.small ? 800 : 1500, {
@@ -123,7 +122,7 @@ export class GeneScene {
 
     // Machines. Spectral: a rainbow prism ribosome and a glass polymerase (machines.ts).
     // Classic: soft translucent bodies.
-    if (look() === 'spectral') {
+    if (isGlass()) {
       this.machines = addSpectralMachines(this.orient, new THREE.Vector3(POL_X, DNA_Y - 0.1, 0), new THREE.Vector3(RIB_X, MRNA_Y, 0));
     } else this.addClassicMachines(sphere);
 
@@ -277,7 +276,7 @@ export class GeneScene {
       this.m.compose(this.a, this.q.identity(), this.scale.setScalar(r));
       this.mrnaBeads.setMatrixAt(k, this.m);
       this.col.setHex(baseColor(this.seq[j])); // U takes T's colour
-      if (active) this.col.lerp(this.white, 0.2 + 0.5 * hl!.pulse);
+      if (active) highlightBase(this.col, hl!.pulse, 0.2 + 0.5 * hl!.pulse);
       this.mrnaBeads.setColorAt(k, this.col);
 
       const nextDist = dist - STEP; // base j+1 is one step back along the path

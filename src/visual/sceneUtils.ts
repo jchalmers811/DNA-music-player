@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer.js';
 import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
 import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js';
-import { dnaMaterial, look } from './look';
+import { dnaMaterial, isGlass } from './look';
 
 /** Small helpers shared by the 3D scenes. */
 
@@ -14,12 +14,12 @@ export interface SceneOutput {
 }
 
 /**
- * How a scene reaches the screen. Classic draws straight to the canvas. Spectral draws as the
+ * How a scene reaches the screen. Classic draws straight to the canvas. Spectral and ember draw as the
  * 3D Effect Lab does: into a high-range buffer, so the glass's light adds up without clipping,
  * then through filmic (ACES) tone mapping, which keeps bright overlaps coloured instead of white.
  */
 export function makeOutput(renderer: THREE.WebGLRenderer, scene: THREE.Scene, camera: THREE.Camera): SceneOutput {
-  if (look() !== 'spectral') {
+  if (!isGlass()) {
     return { render: () => renderer.render(scene, camera), setSize: () => {}, dispose: () => {} };
   }
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -63,16 +63,17 @@ export function hideInstances(mesh: THREE.InstancedMesh, ...indices: number[]): 
 
 /**
  * An instanced mesh with every slot hidden: an untouched slot would otherwise draw a full-size shape at the origin.
- * `dna` marks the DNA and mRNA, which take the current look's material (see look.ts).
+ * `dna` marks the DNA and mRNA, which take the current look's material (see look.ts); `base` marks the
+ * parts that are bases (base pairs, mRNA beads), which some looks draw differently from the backbone.
  */
 export function makeInstanced(
   geo: THREE.BufferGeometry,
   count: number,
   parent: THREE.Object3D,
-  opts: { dna?: boolean } = {},
+  opts: { dna?: boolean; base?: boolean } = {},
 ): THREE.InstancedMesh {
   const solid = () => new THREE.MeshStandardMaterial({ roughness: 0.4, metalness: 0.06 });
-  const mesh = new THREE.InstancedMesh(geo, opts.dna ? dnaMaterial(solid) : solid(), count);
+  const mesh = new THREE.InstancedMesh(geo, opts.dna ? dnaMaterial(solid, opts.base ? 'base' : 'backbone') : solid(), count);
   mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
   mesh.setColorAt(0, new THREE.Color(0xffffff));
   hideInstances(mesh, ...range(count));

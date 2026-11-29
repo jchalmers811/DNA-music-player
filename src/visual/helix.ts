@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { complement } from '../core/genetics';
-import { backboneColor, dnaMaterial, dnaScale, rungColor, threadColor } from './look';
+import { backboneColor, dnaMaterial, dnaScale, highlightBase, rungColor, threadColor } from './look';
 import { addZoomControls, makeOutput, type SceneOutput } from './sceneUtils';
 
 /** Idealised B-DNA geometry, in nanometres (1 scene unit = 1 nm). */
@@ -86,10 +86,10 @@ export class HelixView {
 
     const sphereGeo = new THREE.SphereGeometry(1, 16, 12);
     const cylGeo = new THREE.CylinderGeometry(1, 1, 1, 10, 1);
-    const make = (geo: THREE.BufferGeometry, count: number) => {
+    const make = (geo: THREE.BufferGeometry, count: number, part: 'backbone' | 'base' = 'backbone') => {
       const mesh = new THREE.InstancedMesh(
         geo,
-        dnaMaterial(() => new THREE.MeshStandardMaterial({ roughness: 0.38, metalness: 0.08 })),
+        dnaMaterial(() => new THREE.MeshStandardMaterial({ roughness: 0.38, metalness: 0.08 }), part),
         count,
       );
       mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
@@ -100,7 +100,7 @@ export class HelixView {
     };
     this.spheres = make(sphereGeo, this.n * 2);
     this.links = make(cylGeo, this.n * 2);
-    this.rungs = make(cylGeo, this.n * 2);
+    this.rungs = make(cylGeo, this.n * 2, 'base');
 
     // "Now" ring around the axis at the playhead.
     const ring = new THREE.Mesh(
@@ -184,10 +184,10 @@ export class HelixView {
       this.cylinder(this.rungs, 2 * k, this.a, this.mid, rr);
       this.cylinder(this.rungs, 2 * k + 1, this.b, this.mid, rr);
       rungColor(base, false, this.col);
-      if (active) this.col.lerp(this.white, 0.15 + 0.5 * pulse);
+      if (active) highlightBase(this.col, pulse, 0.15 + 0.5 * pulse);
       this.rungs.setColorAt(2 * k, this.col);
       rungColor(complement(base), false, this.col);
-      if (active) this.col.lerp(this.white, 0.15 + 0.5 * pulse);
+      if (active) highlightBase(this.col, pulse, 0.15 + 0.5 * pulse);
       this.rungs.setColorAt(2 * k + 1, this.col);
     }
 

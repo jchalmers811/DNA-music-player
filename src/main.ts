@@ -48,10 +48,11 @@ const requestedTheme = params.get('theme');
 if (requestedTheme && modes.includes(requestedTheme)) document.documentElement.dataset.theme = requestedTheme;
 
 // How the DNA and its machines are drawn. Spectral (glowing glass, made in the 3D Effect Lab) is
-// the default; it adds light, so the light theme keeps the classic solid look. `?look=` overrides it.
+// the default; it adds light, so the light theme keeps the classic solid look. `?look=` overrides it:
+// `?look=ember` tries the Ember brand DNA (heat-coloured glass, the Ember look's four base colours).
 const requestedLook = params.get('look');
 setLook(
-  requestedLook === 'spectral' || requestedLook === 'classic'
+  requestedLook === 'spectral' || requestedLook === 'classic' || requestedLook === 'ember'
     ? requestedLook
     : document.documentElement.dataset.theme === 'light'
       ? 'classic'

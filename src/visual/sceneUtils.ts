@@ -1,7 +1,38 @@
 import * as THREE from 'three';
-import { dnaMaterial } from './look';
+import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer.js';
+import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
+import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js';
+import { dnaMaterial, look } from './look';
 
 /** Small helpers shared by the 3D scenes. */
+
+export interface SceneOutput {
+  render(): void;
+  /** Call after the renderer's own setSize. */
+  setSize(width: number, height: number): void;
+  dispose(): void;
+}
+
+/**
+ * How a scene reaches the screen. Classic draws straight to the canvas. Spectral draws as the
+ * 3D Effect Lab does: into a high-range buffer, so the glass's light adds up without clipping,
+ * then through filmic (ACES) tone mapping, which keeps bright overlaps coloured instead of white.
+ */
+export function makeOutput(renderer: THREE.WebGLRenderer, scene: THREE.Scene, camera: THREE.Camera): SceneOutput {
+  if (look() !== 'spectral') {
+    return { render: () => renderer.render(scene, camera), setSize: () => {}, dispose: () => {} };
+  }
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  const target = new THREE.WebGLRenderTarget(1, 1, { samples: 4, type: THREE.HalfFloatType });
+  const composer = new EffectComposer(renderer, target);
+  composer.addPass(new RenderPass(scene, camera));
+  composer.addPass(new OutputPass());
+  return {
+    render: () => composer.render(),
+    setSize: (width, height) => composer.setSize(width, height),
+    dispose: () => composer.dispose(),
+  };
+}
 
 export const UP = new THREE.Vector3(0, 1, 0);
 const ZERO = new THREE.Matrix4().makeScale(0, 0, 0);
@@ -110,17 +141,29 @@ const MAX_ZOOM = 4;
 /**
  * Zoom with the scroll wheel, a trackpad pinch or a two-finger pinch on a phone;
  * double-click (or double-tap) to go back to the default framing.
- * Uses the camera's zoom (a lens zoom), so each view's own fitting and
+ * By default it uses the camera's zoom (a lens zoom), so each view's own fitting and
  * framing stay untouched and zoom 1 is exactly the default view.
  * onPinchStart lets a view drop any one-finger drag, so it doesn't jump.
+ * onZoom takes over instead of the lens zoom: the view gets the zoom (1 = default) and moves
+ * its camera itself. Moving the camera back keeps the lens's angle, where widening the lens
+ * of a close camera shows things near the edges of the picture from a steep angle.
  */
 export function addZoomControls(
   canvas: HTMLCanvasElement,
   camera: THREE.PerspectiveCamera,
   onPinchStart?: () => void,
+  onZoom?: (zoom: number) => void,
 ): void {
+  let dolly = 1;
+  const current = () => (onZoom ? dolly : camera.zoom);
   const apply = (zoom: number) => {
-    camera.zoom = Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, zoom));
+    const clamped = Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, zoom));
+    if (onZoom) {
+      dolly = clamped;
+      onZoom(clamped);
+      return;
+    }
+    camera.zoom = clamped;
     camera.updateProjectionMatrix();
   };
   canvas.addEventListener(
@@ -128,7 +171,7 @@ export function addZoomControls(
     (e) => {
       e.preventDefault();
       const px = e.deltaY * (e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? 400 : 1); // lines/pages → pixels
-      apply(camera.zoom * Math.exp(-px * 0.0015));
+      apply(current() * Math.exp(-px * 0.0015));
     },
     { passive: false },
   );
@@ -139,7 +182,7 @@ export function addZoomControls(
   let pinch: { from: number; zoom: number } | null = null;
   canvas.addEventListener('touchstart', (e) => {
     if (e.touches.length !== 2) return;
-    pinch = { from: Math.max(1, spread(e.touches)), zoom: camera.zoom };
+    pinch = { from: Math.max(1, spread(e.touches)), zoom: current() };
     onPinchStart?.();
   });
   canvas.addEventListener(

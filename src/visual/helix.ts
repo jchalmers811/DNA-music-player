@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { complement } from '../core/genetics';
 import { backboneColor, dnaMaterial, dnaScale, rungColor, threadColor } from './look';
-import { addZoomControls } from './sceneUtils';
+import { addZoomControls, makeOutput, type SceneOutput } from './sceneUtils';
 
 /** Idealised B-DNA geometry, in nanometres (1 scene unit = 1 nm). */
 const TWIST = (2 * Math.PI) / 10.5; // ~34.3° per base pair
@@ -26,6 +26,7 @@ export interface HelixHighlight {
  */
 export class HelixView {
   private readonly renderer: THREE.WebGLRenderer;
+  private readonly output: SceneOutput;
   private readonly scene = new THREE.Scene();
   private readonly camera = new THREE.PerspectiveCamera(36, 1, 0.1, 400);
   private readonly orient = new THREE.Group();
@@ -36,6 +37,9 @@ export class HelixView {
   private readonly n: number;
   private seq = '';
   private markers = new Map<number, number>();
+  /** Camera distance that frames the helix at zoom 1, and the current zoom (2 = twice as close). */
+  private fitDistance = 20;
+  private zoom = 1;
   private readonly resizeObserver: ResizeObserver;
 
   // scratch objects, reused every frame
@@ -64,7 +68,13 @@ export class HelixView {
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, windowSize < 150 ? 1.5 : 2));
     this.renderer.setClearColor(0x000000, 0);
     container.prepend(this.renderer.domElement);
-    addZoomControls(this.renderer.domElement, this.camera);
+    this.output = makeOutput(this.renderer, this.scene, this.camera);
+    // Zoom moves the camera in and out rather than widening the lens, so the helix keeps the
+    // same perspective right out to the edges.
+    addZoomControls(this.renderer.domElement, this.camera, undefined, (zoom) => {
+      this.zoom = zoom;
+      this.placeCamera();
+    });
 
     this.scene.add(new THREE.AmbientLight(0xffffff, 1.1));
     const key = new THREE.DirectionalLight(0xffffff, 2.4);
@@ -185,7 +195,7 @@ export class HelixView {
       mesh.instanceMatrix.needsUpdate = true;
       if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
     }
-    this.renderer.render(this.scene, this.camera);
+    this.output.render();
   }
 
   /** Backbone position of base i on a strand, with the playhead at the origin. */
@@ -212,6 +222,7 @@ export class HelixView {
     const w = Math.max(1, this.container.clientWidth);
     const h = Math.max(1, this.container.clientHeight);
     this.renderer.setSize(w, h, false);
+    this.output.setSize(w, h);
     const aspect = w / h;
     this.camera.aspect = aspect;
     const portrait = aspect < 0.9;
@@ -223,15 +234,22 @@ export class HelixView {
     // Narrow screens show less of the axis so the helix stays a readable size.
     const longPx = portrait ? h : w;
     const visible = Math.min(VISIBLE_LENGTH, Math.max(7, longPx / 48));
-    const dist = Math.max(visible / 2 / alongAxis, 2.6 / across);
-    if (portrait) this.camera.position.set(dist * 0.2, 0, dist);
+    this.fitDistance = Math.max(visible / 2 / alongAxis, 2.6 / across);
+    this.camera.updateProjectionMatrix();
+    this.placeCamera();
+  }
+
+  /** The camera at the fitted distance, nearer or further by the zoom. */
+  private placeCamera(): void {
+    const dist = this.fitDistance / this.zoom;
+    if (this.orient.rotation.z !== 0) this.camera.position.set(dist * 0.2, 0, dist);
     else this.camera.position.set(0, dist * 0.2, dist);
     this.camera.lookAt(0, 0, 0);
-    this.camera.updateProjectionMatrix();
   }
 
   dispose(): void {
     this.resizeObserver.disconnect();
+    this.output.dispose();
     this.renderer.dispose();
   }
 }

@@ -46,14 +46,15 @@ if (requestedBrand && brands.includes(requestedBrand)) document.documentElement.
 const requestedTheme = params.get('theme');
 if (requestedTheme && modes.includes(requestedTheme)) document.documentElement.dataset.theme = requestedTheme;
 
-// How the DNA itself is coloured. Spectral suits the black gallery wall; `?look=` overrides it.
+// How the DNA and its machines are drawn. Spectral (glowing glass, made in the 3D Effect Lab) is
+// the default; it adds light, so the light theme keeps the classic solid look. `?look=` overrides it.
 const requestedLook = params.get('look');
 setLook(
   requestedLook === 'spectral' || requestedLook === 'classic'
     ? requestedLook
-    : document.documentElement.dataset.brand === 'gallery'
-      ? 'spectral'
-      : 'classic',
+    : document.documentElement.dataset.theme === 'light'
+      ? 'classic'
+      : 'spectral',
 );
 for (const [base, color] of Object.entries(baseCssColors())) document.documentElement.style.setProperty(`--${base}`, color);
 

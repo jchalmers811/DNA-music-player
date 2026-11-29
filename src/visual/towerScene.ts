@@ -8,12 +8,14 @@ import {
   dnaBaseAt,
   hideInstances,
   makeInstanced,
+  makeOutput,
   markDirty,
   radialTexture,
   setCylinder,
   setSphere,
   smoothstep,
   UP,
+  type SceneOutput,
 } from './sceneUtils';
 import {
   BLOCK_EFFECTS,
@@ -95,6 +97,7 @@ function dnaCentre(s: number, t: number, out: THREE.Vector3): THREE.Vector3 {
 export class TowerScene {
   readonly canvas: HTMLCanvasElement;
   private readonly renderer: THREE.WebGLRenderer;
+  private readonly output: SceneOutput;
   private readonly scene = new THREE.Scene();
   private readonly camera = new THREE.PerspectiveCamera(40, 1, 0.1, 400);
   private readonly root = new THREE.Group();
@@ -156,6 +159,7 @@ export class TowerScene {
     this.canvas = this.renderer.domElement;
     this.canvas.classList.add('gene-canvas');
     container.prepend(this.canvas);
+    this.output = makeOutput(this.renderer, this.scene, this.camera);
 
     this.scene.fog = new THREE.Fog(fogColor(), 18, 40);
     this.scene.add(new THREE.AmbientLight(0xffffff, 1.1));
@@ -368,7 +372,7 @@ export class TowerScene {
     markDirty(this.dnaSpheres, this.dnaRungs, this.mrnaBeads, this.mrnaLinks);
 
     this.placeCamera(timeSec);
-    this.renderer.render(this.scene, this.camera);
+    this.output.render();
     this.placeLabels();
   }
 
@@ -503,6 +507,7 @@ export class TowerScene {
     const w = Math.max(1, this.container.clientWidth);
     const h = Math.max(1, this.container.clientHeight);
     this.renderer.setSize(w, h, false);
+    this.output.setSize(w, h);
     const aspect = w / h;
     this.camera.aspect = aspect;
     // Fit the whole tower, floor to ceiling, plus the orbiting ribosome and protein.
@@ -521,6 +526,7 @@ export class TowerScene {
   dispose(): void {
     this.blocks?.dispose();
     this.resizeObserver.disconnect();
+    this.output.dispose();
     this.renderer.dispose();
   }
 }

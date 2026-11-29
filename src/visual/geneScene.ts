@@ -1,16 +1,19 @@
 import * as THREE from 'three';
 import { complement } from '../core/genetics';
 import { type HelixHighlight } from './helix';
-import { backboneColor, baseColor, dnaScale, mrnaLinkColor, rungColor } from './look';
+import { backboneColor, baseColor, dnaScale, look, mrnaLinkColor, rungColor } from './look';
+import { addSpectralMachines, type SpectralMachines } from './machines';
 import { ProteinChain, type SceneProtein } from './proteinChain';
 import {
   addZoomControls,
   dnaBaseAt,
   hideInstances,
   makeInstanced,
+  makeOutput,
   markDirty,
   setCylinder,
   smoothstep,
+  type SceneOutput,
 } from './sceneUtils';
 
 export { PROPERTY_COLORS, type SceneProtein } from './proteinChain';
@@ -41,6 +44,7 @@ const BOUNDS = { minX: -8.6, maxX: 6.8, minY: -5.4, maxY: 4.3 }; // landscape la
 export class GeneScene {
   readonly canvas: HTMLCanvasElement;
   private readonly renderer: THREE.WebGLRenderer;
+  private readonly output: SceneOutput;
   private readonly scene = new THREE.Scene();
   private readonly camera = new THREE.PerspectiveCamera(36, 1, 0.1, 400);
   private readonly orient = new THREE.Group();
@@ -49,6 +53,7 @@ export class GeneScene {
   private readonly mrnaBeads: THREE.InstancedMesh;
   private readonly mrnaLinks: THREE.InstancedMesh;
   private readonly chain: ProteinChain;
+  private machines: SpectralMachines | null = null;
   private readonly labels: { el: HTMLElement; at: () => THREE.Vector3 | null }[] = [];
   private readonly mrnaPath: THREE.CurvePath<THREE.Vector3>;
   private readonly ribDist: number; // path distance from polymerase exit to ribosome
@@ -82,6 +87,7 @@ export class GeneScene {
     this.canvas = this.renderer.domElement;
     this.canvas.classList.add('gene-canvas');
     container.prepend(this.canvas);
+    this.output = makeOutput(this.renderer, this.scene, this.camera);
 
     this.scene.add(new THREE.AmbientLight(0xffffff, 1.1));
     const key = new THREE.DirectionalLight(0xffffff, 2.3);
@@ -115,30 +121,11 @@ export class GeneScene {
       stagedScale: 1.2,
     });
 
-    // Machines: soft translucent bodies.
-    const blob = (color: number, opacity: number, pos: THREE.Vector3, s: THREE.Vector3, glow = 0.35) => {
-      const mesh = new THREE.Mesh(
-        sphere,
-        new THREE.MeshStandardMaterial({
-          color,
-          emissive: color,
-          emissiveIntensity: glow, // keeps translucent bodies bright against the dark background
-          roughness: 0.6,
-          transparent: true,
-          opacity,
-          depthWrite: false,
-        }),
-      );
-      mesh.position.copy(pos);
-      mesh.scale.copy(s);
-      mesh.renderOrder = 2;
-      this.orient.add(mesh);
-      return mesh;
-    };
-    blob(0xa78bfa, 0.3, new THREE.Vector3(POL_X, DNA_Y - 0.1, 0), new THREE.Vector3(1.0, 0.95, 0.85));
-    // Ribosome: small subunit above the mRNA, large subunit below (the protein leaves from its underside).
-    blob(0xfde4b8, 0.4, new THREE.Vector3(RIB_X, MRNA_Y + 0.46, 0), new THREE.Vector3(0.95, 0.46, 0.75), 0.7);
-    blob(0xfcd9a0, 0.36, new THREE.Vector3(RIB_X, MRNA_Y - 0.74, 0), new THREE.Vector3(1.15, 0.78, 0.9), 0.7);
+    // Machines. Spectral: a rainbow prism ribosome and a glass polymerase (machines.ts).
+    // Classic: soft translucent bodies.
+    if (look() === 'spectral') {
+      this.machines = addSpectralMachines(this.orient, new THREE.Vector3(POL_X, DNA_Y - 0.1, 0), new THREE.Vector3(RIB_X, MRNA_Y, 0));
+    } else this.addClassicMachines(sphere);
 
     // Floating labels, positioned by projecting points each frame.
     const label = (text: string, at: () => THREE.Vector3 | null) => {
@@ -177,6 +164,33 @@ export class GeneScene {
     this.resize();
   }
 
+  /** The classic look's machines: soft, milky, lit bodies. */
+  private addClassicMachines(sphere: THREE.BufferGeometry): void {
+    const blob = (color: number, opacity: number, pos: THREE.Vector3, s: THREE.Vector3, glow = 0.35) => {
+      const mesh = new THREE.Mesh(
+        sphere,
+        new THREE.MeshStandardMaterial({
+          color,
+          emissive: color,
+          emissiveIntensity: glow, // keeps translucent bodies bright against the dark background
+          roughness: 0.6,
+          transparent: true,
+          opacity,
+          depthWrite: false,
+        }),
+      );
+      mesh.position.copy(pos);
+      mesh.scale.copy(s);
+      mesh.renderOrder = 2;
+      this.orient.add(mesh);
+      return mesh;
+    };
+    blob(0xa78bfa, 0.3, new THREE.Vector3(POL_X, DNA_Y - 0.1, 0), new THREE.Vector3(1.0, 0.95, 0.85));
+    // Ribosome: small subunit above the mRNA, large subunit below (the protein leaves from its underside).
+    blob(0xfde4b8, 0.4, new THREE.Vector3(RIB_X, MRNA_Y + 0.46, 0), new THREE.Vector3(0.95, 0.46, 0.75), 0.7);
+    blob(0xfcd9a0, 0.36, new THREE.Vector3(RIB_X, MRNA_Y - 0.74, 0), new THREE.Vector3(1.15, 0.78, 0.9), 0.7);
+  }
+
   setSequence(seq: string, frameStart: number): void {
     this.seq = seq;
     this.frameStart = frameStart;
@@ -203,7 +217,8 @@ export class GeneScene {
     // How far translation has got, in residues (fractional).
     this.chain.render((pos - this.frameStart) / 3, hl?.pulse ?? 0, timeSec, this.yaw, this.pitch);
     markDirty(this.dnaSpheres, this.dnaRungs, this.mrnaBeads, this.mrnaLinks);
-    this.renderer.render(this.scene, this.camera);
+    this.machines?.update(timeSec, hl?.pulse ?? 0);
+    this.output.render();
     this.placeLabels();
   }
 
@@ -300,6 +315,7 @@ export class GeneScene {
     const w = Math.max(1, this.container.clientWidth);
     const h = Math.max(1, this.container.clientHeight);
     this.renderer.setSize(w, h, false);
+    this.output.setSize(w, h);
     const aspect = w / h;
     this.camera.aspect = aspect;
     const portrait = aspect < 1;
@@ -325,6 +341,7 @@ export class GeneScene {
 
   dispose(): void {
     this.resizeObserver.disconnect();
+    this.output.dispose();
     this.renderer.dispose();
   }
 }

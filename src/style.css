@@ -77,9 +77,6 @@ textarea {
   font-weight: 650;
   letter-spacing: 0.01em;
   margin: 0;
-  /* Lowercase type sits high next to the logo mark; nudge it down to line up. */
-  position: relative;
-  top: 3px;
 }
 .privacy {
   display: flex;

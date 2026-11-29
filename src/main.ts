@@ -38,8 +38,9 @@ const START_MARK = 0xffffff;
 const STOP_MARK = 0xf472b6;
 
 // ---------- Look ----------
-// The look comes from the component library's tokens. `?brand=gallery` tries another brand, and
-// `?theme=light` its light theme (the 3D scenes are drawn for dark, so dark is the default).
+// The look comes from the component library's tokens: the gallery brand (Plinth, a black wall with
+// white type) by default. `?brand=dna` tries another brand, and `?theme=light` its light theme (the
+// 3D scenes are drawn for dark, so dark is the default).
 const params = new URLSearchParams(location.search);
 const requestedBrand = params.get('brand');
 if (requestedBrand && brands.includes(requestedBrand)) document.documentElement.dataset.brand = requestedBrand;

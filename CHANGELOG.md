@@ -3,7 +3,7 @@
 ## Unreleased
 
 - New **DNA look** setting under More settings: **Original colours** (the standard: solid green, red, amber and blue bases), **Ember** (glowing glass in the colours of heat) or **Spectral** (glass that glows through the spectrum). Your choice is remembered; changing it reloads the page. The light theme always uses the original colours, since the glowing looks need a dark background.
-- The wordmark is now lowercase and a little bigger: **attacca**. The logo mark and favicon use the red of the T base instead of orange.
+- The wordmark is now lowercase and a little bigger: **attacca**. The logo mark, favicon and the wordmark's "tt" and "cc" use the red of the T base instead of orange.
 - The first press of play no longer looks frozen. Waking up the speakers or headphones can take a second or more (Bluetooth especially), and until now nothing happened on screen while it did. The play button now shows a spinner while the audio starts; press it again to cancel.
 - Audio gets ready sooner: the first click, tap or key press anywhere on the page wakes the audio output and builds the instruments, so by the time you press play it usually starts straight away.
 

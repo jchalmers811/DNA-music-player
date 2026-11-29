@@ -78,6 +78,9 @@ textarea {
   letter-spacing: 0.01em;
   margin: 0;
 }
+/* The doubled letters take the logo mark's red (public/logo.svg). Fixed, not var(--T):
+   the base colours change with the DNA look, the brand doesn't. */
+.brand h1 .wm-red { color: #f87171; }
 .privacy {
   display: flex;
   align-items: center;

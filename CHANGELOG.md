@@ -3,7 +3,7 @@
 ## Unreleased
 
 - **Ember** is now the standard look for the DNA: glowing glass in the colours of heat. Pick a different one under More settings → DNA look: **Spectral** (glass that glows through the spectrum) or **Original colours** (the first version's solid green, red, amber and blue bases). Your choice is remembered; changing it reloads the page. The light theme always uses the original colours, since the glowing looks need a dark background.
-- The wordmark is now in capitals: **ATTACCA**.
+- The wordmark is now lowercase and a little bigger: **attacca**.
 - The first press of play no longer looks frozen. Waking up the speakers or headphones can take a second or more (Bluetooth especially), and until now nothing happened on screen while it did. The play button now shows a spinner while the audio starts; press it again to cancel.
 - Audio gets ready sooner: the first click, tap or key press anywhere on the page wakes the audio output and builds the instruments, so by the time you press play it usually starts straight away.
 

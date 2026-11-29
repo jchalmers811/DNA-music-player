@@ -23,7 +23,7 @@ import type { Base, FrameSetting, MappingResult, MusicSettings, ScaleId } from '
 import { SequenceStrip } from './ui/strip';
 import { GeneScene } from './visual/geneScene';
 import { HelixView, type HelixHighlight } from './visual/helix';
-import { baseCssColors, setLook, setLookTime } from './visual/look';
+import { baseCssColors, look, setLook, setLookTime, type LookId } from './visual/look';
 import { TowerScene } from './visual/towerScene';
 
 type ViewId = 'helix' | 'protein' | 'tower';
@@ -46,17 +46,24 @@ if (requestedBrand && brands.includes(requestedBrand)) document.documentElement.
 const requestedTheme = params.get('theme');
 if (requestedTheme && modes.includes(requestedTheme)) document.documentElement.dataset.theme = requestedTheme;
 
-// How the DNA and its machines are drawn. Spectral (glowing glass, made in the 3D Effect Lab) is
-// the default; it adds light, so the light theme keeps the classic solid look. `?look=` overrides it:
-// `?look=ember` tries the Ember brand DNA (heat-coloured glass, the Ember look's four base colours).
+// How the DNA and its machines are drawn: Ember (heat-coloured glass) by default, or Spectral
+// (glowing spectrum glass) or Original colours (classic solid beads), picked under More settings →
+// DNA look and remembered. The glass looks add light, so they need the dark theme: the light theme
+// always uses the original colours. `?look=ember|spectral|classic` overrides everything.
+const LOOK_KEY = 'dna-music-player:look';
+const LOOKS: LookId[] = ['ember', 'spectral', 'classic'];
+const isLookId = (v: string | null): v is LookId => v !== null && (LOOKS as string[]).includes(v);
+const lightTheme = document.documentElement.dataset.theme === 'light';
 const requestedLook = params.get('look');
-setLook(
-  requestedLook === 'spectral' || requestedLook === 'classic' || requestedLook === 'ember'
-    ? requestedLook
-    : document.documentElement.dataset.theme === 'light'
-      ? 'classic'
-      : 'spectral',
-);
+function readStoredLook(): LookId | null {
+  try {
+    const stored = localStorage.getItem(LOOK_KEY);
+    return isLookId(stored) ? stored : null;
+  } catch {
+    return null;
+  }
+}
+setLook(isLookId(requestedLook) ? requestedLook : lightTheme ? 'classic' : (readStoredLook() ?? 'ember'));
 for (const [base, color] of Object.entries(baseCssColors())) document.documentElement.style.setProperty(`--${base}`, color);
 
 // ---------- DOM ----------
@@ -121,6 +128,10 @@ const ui = {
   dropOverlay: $('drop-overlay'),
   viewSwitch: $<Tag['ts-segmented-control']>('view-switch'),
   sceneNote: $('scene-note'),
+  look: $<Tag['ts-segmented-control']>('look'),
+  lookField: $('look-field'),
+  lookAbout: $('look-about'),
+  vLook: $('v-look'),
 };
 
 // ---------- State ----------
@@ -762,6 +773,33 @@ window.addEventListener('drop', (e) => {
 });
 
 ui.viewSwitch.addEventListener('change', () => chooseView(ui.viewSwitch.value as ViewId));
+
+// DNA look. The scenes build their materials from the look, so a new look reloads the page
+// (the view and look are remembered; the gene and playback start again).
+const LOOK_INFO: Record<LookId, { name: string; about: string }> = {
+  ember: { name: 'Ember', about: 'Glowing glass in the colours of heat, from coal red through white-hot to blue-hot.' },
+  spectral: { name: 'Spectral', about: 'Faint glass that glows through the spectrum, gold round to pink.' },
+  classic: { name: 'Original colours', about: 'Solid beads: green A, red T, amber G and blue C.' },
+};
+ui.look.value = look();
+ui.vLook.textContent = LOOK_INFO[look()].name;
+ui.lookAbout.textContent = `${LOOK_INFO[look()].about} Changing the look reloads the page.`;
+// The glass looks need a dark background, so the light theme has only the original colours.
+ui.lookField.hidden = lightTheme;
+ui.look.addEventListener('change', () => {
+  const next = ui.look.value;
+  if (!isLookId(next) || next === look()) return;
+  try {
+    localStorage.setItem(LOOK_KEY, next);
+  } catch {
+    /* storage unavailable: the look applies to this visit only, via the address */
+  }
+  // Put the choice in the address too: it replaces any older ?look= override, and still
+  // works if storage is unavailable.
+  const url = new URL(location.href);
+  url.searchParams.set('look', next);
+  location.replace(url);
+});
 ui.mapping.addEventListener('change', () => {
   state.mappingId = ui.mapping.value as MappingId;
   remap(true);

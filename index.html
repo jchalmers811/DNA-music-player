@@ -13,7 +13,7 @@
       <header class="topbar">
         <div class="brand">
           <img src="/logo.svg" alt="" width="22" height="18" />
-          <h1>Attacca</h1>        </div>
+          <h1>attacca</h1>        </div>
         <p class="privacy">
           <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M12 2a5 5 0 0 0-5 5v3H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8a2 2 0 0 0-2-2h-1V7a5 5 0 0 0-5-5Zm-3 8V7a3 3 0 1 1 6 0v3H9Z"/></svg>
           Runs entirely in your browser. Your DNA never leaves this device.
@@ -133,6 +133,7 @@
 
             <h3 class="set-group-title">Display</h3>
             <div class="set-group">
+              <button type="button" class="set-row" data-page="look" id="look-field"><span>DNA look</span><span class="set-value" id="v-look"></span></button>
               <div class="set-row set-switch"><ts-switch id="show-bio" label="Show the biology" hint="Codons, amino acids, why it sounds this way"></ts-switch></div>
             </div>
           </div>
@@ -157,6 +158,14 @@
           <div class="settings-page" data-page="mapping" data-title="Mapping" hidden>
             <ts-segmented-control id="mapping" label="Mapping" hide-label full-width></ts-segmented-control>
             <p class="hint" id="mapping-summary"></p>
+          </div>
+          <div class="settings-page" data-page="look" data-title="DNA look" hidden>
+            <ts-segmented-control id="look" label="DNA look" hide-label full-width>
+              <option value="ember">Ember</option>
+              <option value="spectral">Spectral</option>
+              <option value="classic">Original colours</option>
+            </ts-segmented-control>
+            <p class="hint" id="look-about"></p>
           </div>
           <div class="settings-page" data-page="frame" data-title="Reading frame" hidden>
             <ts-select id="frame" label="Reading frame" value="auto">

@@ -10,7 +10,7 @@ import * as THREE from 'three';
  *   and back along their length, drifting very slowly over time. The bases take the lab's
  *   bioluminescent colours: A amber, T pink, G cyan, C orange.
  *
- * - ember: the Ember brand experiment, from the 3D Effect Lab's ember lab (../3d-effect-lab/ember-lab.html),
+ * - ember (the default): the Ember brand look, from the 3D Effect Lab's ember lab (../3d-effect-lab/ember-lab.html),
  *   "Ember, true colours" as adjusted there. The backbones are half see-through glass running through
  *   black-body heat (coal, oxblood, flame, blaze, white-hot, blue-hot) and back, with strong rims. The
  *   bases are solid and keep the Ember look's own four colours: A blue-hot, T white-hot, G red-hot,

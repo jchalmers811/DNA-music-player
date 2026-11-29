@@ -3,14 +3,14 @@ import * as THREE from 'three';
 /**
  * How the DNA is coloured and drawn in every scene.
  *
- * - classic: blue-grey backbones, and green / red / amber / blue bases, as lit solid beads.
+ * - classic (the default): blue-grey backbones, and green / red / amber / blue bases, as lit solid beads.
  * - spectral: for a black background, made in the 3D Effect Lab (../3d-effect-lab) from its
  *   "Spectrum glass" look. The DNA is faint glass that adds light where it overlaps, with bright
  *   rims, dimming towards the back. The backbones run through the spectrum from gold round to pink
  *   and back along their length, drifting very slowly over time. The bases take the lab's
  *   bioluminescent colours: A amber, T pink, G cyan, C orange.
  *
- * - ember (the default): the Ember brand look, from the 3D Effect Lab's ember lab (../3d-effect-lab/ember-lab.html),
+ * - ember: the Ember brand look, from the 3D Effect Lab's ember lab (../3d-effect-lab/ember-lab.html),
  *   "Ember, true colours" as adjusted there. The backbones are half see-through glass running through
  *   black-body heat (coal, oxblood, flame, blaze, white-hot, blue-hot) and back, with strong rims. The
  *   bases are solid and keep the Ember look's own four colours: A blue-hot, T white-hot, G red-hot,

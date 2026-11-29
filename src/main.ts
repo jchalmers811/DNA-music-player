@@ -46,12 +46,12 @@ if (requestedBrand && brands.includes(requestedBrand)) document.documentElement.
 const requestedTheme = params.get('theme');
 if (requestedTheme && modes.includes(requestedTheme)) document.documentElement.dataset.theme = requestedTheme;
 
-// How the DNA and its machines are drawn: Ember (heat-coloured glass) by default, or Spectral
-// (glowing spectrum glass) or Original colours (classic solid beads), picked under More settings →
+// How the DNA and its machines are drawn: Original colours (classic solid beads) by default, or
+// Ember (heat-coloured glass) or Spectral (glowing spectrum glass), picked under More settings →
 // DNA look and remembered. The glass looks add light, so they need the dark theme: the light theme
-// always uses the original colours. `?look=ember|spectral|classic` overrides everything.
+// always uses the original colours. `?look=classic|ember|spectral` overrides everything.
 const LOOK_KEY = 'dna-music-player:look';
-const LOOKS: LookId[] = ['ember', 'spectral', 'classic'];
+const LOOKS: LookId[] = ['classic', 'ember', 'spectral'];
 const isLookId = (v: string | null): v is LookId => v !== null && (LOOKS as string[]).includes(v);
 const lightTheme = document.documentElement.dataset.theme === 'light';
 const requestedLook = params.get('look');
@@ -63,7 +63,7 @@ function readStoredLook(): LookId | null {
     return null;
   }
 }
-setLook(isLookId(requestedLook) ? requestedLook : lightTheme ? 'classic' : (readStoredLook() ?? 'ember'));
+setLook(isLookId(requestedLook) ? requestedLook : lightTheme ? 'classic' : (readStoredLook() ?? 'classic'));
 for (const [base, color] of Object.entries(baseCssColors())) document.documentElement.style.setProperty(`--${base}`, color);
 
 // ---------- DOM ----------

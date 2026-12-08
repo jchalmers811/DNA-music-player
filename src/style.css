@@ -5,18 +5,18 @@
  * token of their own: they're the brand's surface colour darkened.
  */
 :root {
-  --bg: color-mix(in srgb, var(--ts-color-bg-default) 42%, black);
-  --bg-elev: color-mix(in srgb, var(--ts-color-bg-default) 70%, black);
-  --bg-elev-2: var(--ts-color-bg-default);
-  --line: var(--ts-color-border-default);
-  --line-strong: var(--ts-color-border-strong);
-  --text: var(--ts-color-fg-default);
-  --text-dim: var(--ts-color-fg-muted);
-  --text-faint: color-mix(in oklab, var(--ts-color-fg-muted) 72%, var(--bg));
-  --accent: var(--ts-color-action-primary-bg);
-  --accent-hover: var(--ts-color-action-primary-bg-hover);
-  --on-accent: var(--ts-color-action-primary-fg);
-  --font: var(--ts-brand-font-family);
+  --bg: color-mix(in srgb, var(--jc-color-bg-default) 42%, black);
+  --bg-elev: color-mix(in srgb, var(--jc-color-bg-default) 70%, black);
+  --bg-elev-2: var(--jc-color-bg-default);
+  --line: var(--jc-color-border-default);
+  --line-strong: var(--jc-color-border-strong);
+  --text: var(--jc-color-fg-default);
+  --text-dim: var(--jc-color-fg-muted);
+  --text-faint: color-mix(in oklab, var(--jc-color-fg-muted) 72%, var(--bg));
+  --accent: var(--jc-color-action-primary-bg);
+  --accent-hover: var(--jc-color-action-primary-bg-hover);
+  --on-accent: var(--jc-color-action-primary-fg);
+  --font: var(--jc-brand-font-family);
   --warn: #fbbf24;
   /* The four bases keep their own colours: they're data, not brand. */
   --A: #34d399;
@@ -26,7 +26,7 @@
   --N: #6b7280;
   --cell: 22px;
   /* Panels are a little rounder than controls; a square brand keeps them square. */
-  --radius: calc(var(--ts-brand-radius) * 1.5);
+  --radius: calc(var(--jc-brand-radius) * 1.5);
   color-scheme: dark;
 }
 
@@ -119,7 +119,7 @@ textarea {
   background:
     radial-gradient(
       120% 90% at 50% 45%,
-      color-mix(in srgb, var(--ts-color-bg-default) 90%, var(--accent)) 0%,
+      color-mix(in srgb, var(--jc-color-bg-default) 90%, var(--accent)) 0%,
       var(--bg-elev) 55%,
       var(--bg) 100%
     );
@@ -490,7 +490,7 @@ output { color: var(--text); font-weight: 600; }
 }
 .meta { color: var(--text-faint); }
 .message:empty { display: none; }
-.message.error { color: var(--ts-color-fg-danger); }
+.message.error { color: var(--jc-color-fg-danger); }
 .message.warn { color: var(--warn); }
 
 .segmented {
@@ -637,7 +637,7 @@ output { color: var(--text); font-weight: 600; }
 .settings-backdrop {
   position: fixed;
   inset: 0;
-  background: color-mix(in srgb, var(--ts-color-backdrop) 62%, transparent);
+  background: color-mix(in srgb, var(--jc-color-backdrop) 62%, transparent);
   z-index: 40;
 }
 .settings {
@@ -742,7 +742,7 @@ button.set-row .set-value::after {
 /* Rows holding a library switch: the switch draws its own label and hint. */
 .set-switch { cursor: default; padding-block: 10px; }
 .set-switch:hover { background: transparent; }
-.set-switch ts-switch { flex: 1; }
+.set-switch jc-switch { flex: 1; }
 .set-note {
   margin: -2px 4px 0;
   font-size: 12.5px;

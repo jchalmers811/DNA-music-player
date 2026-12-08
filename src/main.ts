@@ -81,35 +81,35 @@ const ui = {
   bioNow: $('bio-now'),
   bioStats: $('bio-stats'),
   bioMapping: $('bio-mapping'),
-  sample: $<Tag['ts-select']>('sample'),
+  sample: $<Tag['jc-select']>('sample'),
   sampleAbout: $('sample-about'),
-  importToggle: $<Tag['ts-button']>('import-toggle'),
+  importToggle: $<Tag['jc-button']>('import-toggle'),
   importBox: $('import'),
-  fastaInput: $<Tag['ts-text-area']>('fasta-input'),
-  fastaLoad: $<Tag['ts-button']>('fasta-load'),
+  fastaInput: $<Tag['jc-text-area']>('fasta-input'),
+  fastaLoad: $<Tag['jc-button']>('fasta-load'),
   fastaFile: $<HTMLInputElement>('fasta-file'),
-  record: $<Tag['ts-select']>('record'),
+  record: $<Tag['jc-select']>('record'),
   seqMessage: $('seq-message'),
   seqMeta: $('seq-meta'),
-  mapping: $<Tag['ts-segmented-control']>('mapping'),
+  mapping: $<Tag['jc-segmented-control']>('mapping'),
   mappingSummary: $('mapping-summary'),
   frameField: $('frame-field'),
-  frame: $<Tag['ts-select']>('frame'),
-  key: $<Tag['ts-select']>('key'),
-  scale: $<Tag['ts-select']>('scale'),
-  faithful: $<Tag['ts-switch']>('faithful'),
-  tempo: $<Tag['ts-slider']>('tempo'),
-  instrument: $<Tag['ts-select']>('instrument'),
-  beat: $<Tag['ts-select']>('beat'),
+  frame: $<Tag['jc-select']>('frame'),
+  key: $<Tag['jc-select']>('key'),
+  scale: $<Tag['jc-select']>('scale'),
+  faithful: $<Tag['jc-switch']>('faithful'),
+  tempo: $<Tag['jc-slider']>('tempo'),
+  instrument: $<Tag['jc-select']>('instrument'),
+  beat: $<Tag['jc-select']>('beat'),
   beatAbout: $('beat-about'),
   drumLevelField: $('drum-level-field'),
-  drumLevel: $<Tag['ts-slider']>('drum-level'),
-  showBio: $<Tag['ts-switch']>('show-bio'),
+  drumLevel: $<Tag['jc-slider']>('drum-level'),
+  showBio: $<Tag['jc-switch']>('show-bio'),
   soundSummaryTitle: $('sound-summary-title'),
   soundSummaryText: $('sound-summary-text'),
   soundGroupTitle: $('sound-group-title'),
   soundNote: $('sound-note'),
-  sigReset: $<Tag['ts-button']>('sig-reset'),
+  sigReset: $<Tag['jc-button']>('sig-reset'),
   settings: $('settings'),
   settingsBackdrop: $('settings-backdrop'),
   settingsOpen: $<HTMLButtonElement>('settings-open'),
@@ -126,9 +126,9 @@ const ui = {
   vFrame: $('v-frame'),
   bioWhy: $('bio-why'),
   dropOverlay: $('drop-overlay'),
-  viewSwitch: $<Tag['ts-segmented-control']>('view-switch'),
+  viewSwitch: $<Tag['jc-segmented-control']>('view-switch'),
   sceneNote: $('scene-note'),
-  look: $<Tag['ts-segmented-control']>('look'),
+  look: $<Tag['jc-segmented-control']>('look'),
   lookField: $('look-field'),
   lookAbout: $('look-about'),
   vLook: $('v-look'),
@@ -620,9 +620,9 @@ ui.play.addEventListener('click', togglePlay);
 ui.stop.addEventListener('click', () => engine.stop());
 window.addEventListener('keydown', (e) => {
   // Library components are custom elements, so the event's target is the component, not its
-  // inner control: any `ts-*` element keeps Space for itself.
+  // inner control: any `jc-*` element keeps Space for itself.
   const t = e.target as HTMLElement;
-  if (e.code !== 'Space' || t.tagName.startsWith('TS-') || t.closest('textarea, input, select, button, [role="slider"]'))
+  if (e.code !== 'Space' || t.tagName.startsWith('JC-') || t.closest('textarea, input, select, button, [role="slider"]'))
     return;
   e.preventDefault();
   togglePlay();
@@ -648,7 +648,7 @@ ui.progress.addEventListener('keydown', (e) => {
 });
 
 ui.sample.addEventListener('change', () => ui.sample.value !== 'custom' && loadSample(ui.sample.value));
-ui.fastaLoad.addEventListener('ts-press', () => loadText(ui.fastaInput.value, 'pasted text'));
+ui.fastaLoad.addEventListener('jc-press', () => loadText(ui.fastaInput.value, 'pasted text'));
 ui.fastaFile.addEventListener('change', () => {
   const file = ui.fastaFile.files?.[0];
   if (file) loadFile(file);
@@ -686,7 +686,7 @@ ui.instrument.addEventListener('change', () => {
   engine.setInstrument(state.instrument);
   syncControls();
 });
-ui.sigReset.addEventListener('ts-press', () => {
+ui.sigReset.addEventListener('jc-press', () => {
   applySignature();
   remap(true);
 });
@@ -702,7 +702,7 @@ ui.drumLevel.addEventListener('input', () => {
 });
 
 // ---------- Your own DNA ----------
-ui.importToggle.addEventListener('ts-press', () => {
+ui.importToggle.addEventListener('jc-press', () => {
   const open = ui.importBox.hidden;
   ui.importBox.hidden = !open;
   ui.importToggle.setAttribute('aria-expanded', String(open));
@@ -716,7 +716,7 @@ function showSettingsPage(page: string | null) {
   const current = page ? ui.settings.querySelector<HTMLElement>(`.settings-page[data-page="${page}"]`) : null;
   ui.settingsTitle.textContent = current?.dataset.title ?? 'Settings';
   ui.settingsBack.hidden = page === null;
-  const firstControl = current?.querySelector<HTMLElement>('ts-select, ts-slider, ts-segmented-control, select, input, button');
+  const firstControl = current?.querySelector<HTMLElement>('jc-select, jc-slider, jc-segmented-control, select, input, button');
   (firstControl ?? (page ? ui.settingsBack : ui.settingsClose)).focus();
 }
 function openSettings() {
